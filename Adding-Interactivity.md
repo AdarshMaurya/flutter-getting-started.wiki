@@ -1,18 +1,466 @@
 ### Introducing Stateful Widgets
 
-Hello, and welcome back. This chapter of the tutorial Flutter: Getting Started is all about adding interactivity to your app. The widgets we've seen so far are stateless widgets, meaning that once created they are immutable, as they do not keep any state information.Now if you want to have an app that interacts with your users you expect things to change. For example, if you want to calculate the fuel cost of a trip the result must change based on the user input.If the results couldn't change it would be a very sad app indeed, one that would always return the same price for each and every trip you make. Here's what we'll cover in this chapter. We'll see what state is in Flutter, and start using stateful widgets. We'll have a look at how to handle events. In our demos we'll use the onChanged and onSubmitted events, but the principles we'll see with those two apply to other events as well. Then we'll see what is arguably the most important user input widget, the TextField, and we'll see how to use the TextEditingController. Another very important widget you need when getting user input is the DropdownButton. Other languages may call it differently, but you certainly already know it. It's a dropdown list where you, as a developer, decide the choices your users have, and those choices are called dropdown items in Flutter. In order to do all that we'll build an app, step by step. First, it will just have a text field where you'll be able to put your name, and the app will read the name and say hello to the name in the text field. The second app is a fuel consumption calculator. Let's briefly have a look at that. As you can see, we have a form with three text fields; a dropdown that allows you to choose your currency, and two buttons, one to submit your data, and the other one to reset the form. So once you input the required data; the distance, your car consumption, the fuel price, and your currency you get the total cost of your trip. After you have done that you can reset the form by clicking the Reset button. We'll also use a little bit of styling, like borders and colors to make the app more appealing to your users. For this app we'll mainly be using the same widgets you already know like column, row, text, raise button, etcetera. At the end of this chapter you'll know how to use state to interact with users, and this is another building foundation for your Flutter skills.Let's get started.
+Hello, and welcome back. This chapter of the tutorial Flutter: Getting Started is all about adding interactivity to your app. The widgets we've seen so far are stateless widgets, meaning that once created they are immutable, as they do not keep any state information. Now if you want to have an app that interacts with your users you expect things to change. For example, if you want to calculate the fuel cost of a trip the result must change based on the user input. If the results couldn't change it would be a very sad app indeed, one that would always return the same price for each and every trip you make. Here's what we'll cover in this chapter. 
+```
+- State and Stateful Widgets
+- Events: OnChanged, OnSubmitted
+- TextField & TextEditingController
+- DropdownButton & DropDownItems
+```
+We'll see what state is in Flutter, and start using stateful widgets. We'll have a look at how to handle events. In our demos we'll use the `onChanged` and `onSubmitted` events, but the principles we'll see with those two apply to other events as well. Then we'll see what is arguably the most important user input widget, the `TextField`, and we'll see how to use the `TextEditingController`. Another very important widget you need when getting user input is the `DropdownButton`. Other languages may call it differently, but you certainly already know it. It's a dropdown list where you, as a developer, decide the choices your users have, and those choices are called dropdown items in Flutter. 
+
+In order to do all that we'll build an app, step by step. 
+
+- First, it will just have a text field where you'll be able to put your name, and the app will read the name and say hello to the name in the text field. 
+- The second app is a fuel consumption calculator. Let's briefly have a look at that. As you can see, we have a form with three text fields; a dropdown that allows you to choose your currency, and two buttons, one to submit your data, and the other one to reset the form. 
+
+So once you input the required data; the distance, your car consumption, the fuel price, and your currency you get the total cost of your trip. After you have done that you can reset the form by clicking the Reset button. 
+
+We'll also use a little bit of styling, like borders and colors to make the app more appealing to your users. For this app we'll mainly be using the same widgets you already know like column, row, text, raise button, etce. At the end of this chapter you'll know how to use state to interact with users, and this is another building foundation for your Flutter skills.
+
+Let's get started.
 
 ### Using State in Flutter
 
-So what is state? State is information that can be used when a widget is built and, that's the important part, can change during the lifetime of a widget. There are two key moments in this definition. First, there is an initialization process when the state is created, and then there's change during the lifetime of a stateful widget. It's not the widget itself that will change, it's the state. That's a very important concept in Flutter. In Flutter classes that inherit stateful widgets are immutable. It's the state itself that's actually mutable. Let's have a look at the main differences between a stateless widget that we've used so far and the stateful widget. Well, the most obvious difference is explained by the name itself,the state, StateLess, StateFul, but there is a different implementation as well. As we've seen before, when a widget extends a stateless widget you need to override the build method, and in there you create and return the UI that makes sense in your app. A stateful widget is different. Here you need to override the createState method that returns a state. So you do not create the UI in the widget, but you return a state that will create the UI for your widget. The state is also what you'll need to respond to events and changes, and in a way this explains when you need to use one or the other. When your widgets do not need to change during their lifecycle it's better to extend a stateless widget. When the widget needs to change you'll extend a stateful widget. In an app both can coexist, so you'll generally use both. Let's have a look at the steps required when you want to use stateful widgets. First, you'll create a class that extends a stateful widget, and in the createState method you'll return a state. You'll then create a state class, and in there you'll place the properties that may change during the lifecycle of your widget. Within the State class you create a Build method that will actually create the UI. When changes need to happen you'll use the setState method to actually make the changes you need. Let's see an example of that before we actually use it in our app. So first we create a class that extends a stateful widget. Here we override the createState method. Note, the return type is a State. As you can see, the State is a generic element, so you will specify the type of state returned here. The only thing the createState does here is returning an instance of the HelloInput state class. So here you can use the feather operator and omit the return statement. Then you create the state itself. Note that here we are specifying that this state is for the HelloInput widget, and here we create a property called name as an empty string. Next, we override the build method where we build the UI. We return a column that has a text field inside. When the content of this text field changes this is the onChanged event. We call the setState method, and in that we change the value of the name property. Finally, we show the user the updated text that contains Hello plus the updated name property. That's it. We are now ready to start coding our first interactive app with Flutter.
+So what is state? 
+```
+State is information that can be read sychronously when the widget
+is built and might change during the lifetime of the widget.
+```
+State is information that can be used when a widget is built and, that's the important part, can change during the lifetime of a widget. 
+There are two key moments in this definition. 
+- First, there is an initialization process when the state is created, and 
+- Then there's change during the lifetime of a stateful widget. It's not the widget itself that will change, it's the state. 
+
+That's a very important concept in Flutter. 
+```
+In Flutter classes that inherit "StatefulWidgets" are immutable. It's the state itself that's actually mutable. 
+```
+
+Let's have a look at the main differences between a stateless widget that we've used so far and the stateful widget. 
+```
+               StateLess vs StateFul Widgets
+
+StateLess Widget
+- Does not require a mutable state
+- Overrides the build() method
+- Use when the UI depends on information in the object itself
+
+StateFul Widget
+- Has mutable state
+- Overrides the createState() method, and returns a State
+- Use when the UI can change dynamically
+
+```
+
+Well, the most obvious difference is explained by the name itself,the state, StateLess, StateFul, but there is a different implementation as well. 
+
+As we've seen before, when a widget extends a stateless widget you need to override the `build()` method, and in there you create and return the UI that makes sense in your app. 
+
+A stateful widget is different. Here you need to override the `createState()` method that returns a state. So you do not create the UI in the widget, but you return a state that will create the UI for your widget. 
+
+The state is also what you'll need to respond to events and changes, and in a way this explains when you need to use one or the other. 
+
+When your widgets do not need to change during their lifecycle it's better to extend a stateless widget. When the widget needs to change you'll extend a stateful widget. 
+
+In an app both can coexist, so you'll generally use both. 
+
+Let's have a look at the steps required when you want to use stateful widgets. 
+
+```
+1. Create a Class that Extends a Stateful Widget, that returns a State
+2. Create a State class, with properties that may change
+3. Implement the Build() method
+4. Call the setState() method to make changes 
+```
+
+- First, you'll create a Class that extends a Stateful Widget, and in the createState method you'll return a State. 
+- You'll then create a State class, and in there you'll place the properties that may change during the lifecycle of your widget. 
+- Within the State class you create a Build() method that will actually create the UI. 
+
+When changes need to happen you'll use the `setState()` method to actually make the changes you need. 
+
+Let's see an example of that before we actually use it in our app. 
+```dart
+
+class HelloInput extends StatefulWidget{
+ @override
+  State<StatefulWidget> createState()=> _HelloInputState();
+}
+
+class _HelloInputState extends State<HelloInput>{
+ String name = "";
+ @override
+ Widget build(BuildContext context){
+    return Column(children: <Widget>[
+        TextField(
+          onChanged: (String string){
+            setState((){name = string; });
+          }
+        ),
+        Text("Hello " + name + "!")
+    ]);
+  }
+}
+```
+So first we create a `Class` that extends a `StatefulWidget`. 
+Here we override the `createState()` method. Note, the return type is a State. As you can see, the State is a generic element, so you will specify the type of state returned here. The only thing the `createState()` does here is returning an instance of the `_HelloInputState` class. 
+So here you can use the fat arrow operator and omit the return statement. 
+
+Then you create the `State` itself. Note that here we are specifying that this state is for the `HelloInput` widget, and here we create a property called `name` as an empty string. Next, we override the `build()` method where we build the UI. We return a column that has a text field inside. When the content of this text field changes this is the `onChanged` event. We call the `setState()` method, and in that we change the value of the name property. 
+
+Finally, we show the user the updated text that contains Hello plus the updated name property. That's it. We are now ready to start coding our first interactive app with Flutter.
 
 ### Demo: Hello You!
 
-In this first demo of this chapter we'll make a very simple app. We want to ask the user their name and update the text, so that the user will see hello, plus their name. From Visual Studio Code let's open the command palette with Ctrl+Shift+B and create a new project called trip_cost_app. We'll use this same project to create the bigger app we'll build during this chapter. That's why this name. Let's remove the test file, and delete everything except the main method, and then my app class, which is just boilerplate code. Let's also delete the comments, and in the home property let's call a HelloYou object without any parameter. For the title let's type HelloYou. Next, let's create the HelloYou widget. This will extend a stateful widget. Here we'll override the createState method, and using the fat arrow operator we'll return a new HelloYouState. From the procedure we have outlined before we have completed the first step. Next, we need to create the state. As a naming convention, it's a good idea to put an underscore to emphasize that this class is private. Also, we'll give it the same name as the widget's name, plus state. So, in this case, _HelloYouState. Now let's override the build method. Next, let's create a property that we'll change. It will be a string called name. In the build method we'll return aScaffold with an appBar property whose title is a Text, Hello, and the background color that will use the blue accent color. The body of the scaffold is a container. Let's put some padding for all sides.Let's say 15. The child of this container will be a column as we'll place the text field and the text, one below the other. The column contains children that are an array of widgets. The first widget is a TextField. Now this is the key of this demo. We want to do something when the text changes. In other words, we need to handle an event. Events in Flutter are treated exactly as the other properties. You specify the event you want to handle, in this case, the onChanged event that triggers every time the content of a widget changes. This will inject the new value of the widget that you can use, for example, to call an outside function, passing the new value. In our app we'll handle the onChanged event. In this event the string that we'll call, simply, string will be passed, and inside the function that handles this event we'll call the setState method. In the setState method we'll update the name property that we have defined above. Okay, under the TextField let's place a Text widget to give feedback to our user. This will contain a Hello string with a space, plus the name property, and an exclamation point, and with that we have completed the actions required to use the state in our app. Okay, let's try this out. Just type your name in the text field, and even if it's very small I hope you can see that the text under the text field changes as soon as you type something. This is the way the onChanged event works. An alternative to the onChanged property is the onSubmitted property. This will set the state only after the user presses the Enter button on the device keyboard. Okay, before we get to the next widget let me show you something that can help your users a lot when you have forms. Let's add to our TextField a decoration that takes an InputDecoration. Among other things, there you can specify a hintText. Let's say the hint will be, please insert your name, and let's see how it looks. You can see that now you are able to guide your users giving hints on what you expect them to type. We'll use the InputDecoration for more changes in the next lessons, but first let's have a look at dropdown buttons and dropdown items.
+In this first demo of this chapter we'll make a very simple app. We want to ask the user their name and update the text, so that the user will see hello, plus their name. 
+
+From Visual Studio Code let's open the command palette with Ctrl+Shift+P or Ctrl+Command+P(mac) and create a new project called trip_cost_app. We'll use this same project to create the bigger app we'll build during this chapter. That's why this name. 
+
+Let's remove the test file, and delete everything except the main method, and then my app class, which is just boilerplate code. Let's also delete the comments, and in the home property let's call a HelloYou object without any parameter. For the title let's type HelloYou. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hello You',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new HelloYou(),
+    );
+  }
+}
+```
+Next, let's create the HelloYou widget. This will extend a stateful widget. Here we'll override the createState method, and using the fat arrow operator we'll return a new HelloYouState. From the procedure we have outlined before we have completed the first step. 
+```
+1. Create a Class that Extends a Stateful Widget, that returns a State
+2. Create a State class, with properties that may change
+3. Implement the Build() method
+4. Call the setState() method to make changes 
+```
+
+Next, we need to create the state. As a naming convention, it's a good idea to put an underscore to emphasize that this class is private. Also, we'll give it the same name as the widget's name, plus state. So, in this case, _HelloYouState. Now let's override the build method. Next, let's create a property that we'll change. It will be a string called name. In the build method we'll return aScaffold with an appBar property whose title is a Text, Hello, and the background color that will use the blue accent color. The body of the scaffold is a container. Let's put some padding for all sides. Let's say 15.0. The child of this container will be a column as we'll place the text field and the text, one below the other. The column contains children that are an array of widgets. The first widget is a TextField. 
+
+Now this is the key of this demo. We want to do something when the text changes. 
+
+```
+Events
+Handle events as properties of Widgets
+```
+In other words, we need to handle an event. 
+
+Events in Flutter are treated exactly as the other properties. You specify the event you want to handle, in this case, the `onChanged` event that triggers every time the content of a widget changes. 
+
+This will inject the new value of the widget that you can use, for example, to call an outside function, passing the new value. 
+
+In our app we'll handle the `onChanged()` event. In this event the string that we'll call, simply, string will be passed, and inside the function that handles this event we'll call the `setState()` method. In the `setState()` method we'll update the `name` property that we have defined above. Okay, under the `TextField` let's place a Text widget to give feedback to our user. This will contain a Hello string with a space, plus the name property, and an exclamation point, and with that we have completed the actions required to use the state in our app. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hello Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new HelloYou(),
+    );
+  }
+}
+
+class HelloYou extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _HelloYouState();
+}
+
+class _HelloYouState extends State<HelloYou> {
+  String name = '';
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Hello"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                onChanged: (String string) {
+                  setState(() {
+                    name = string;
+                  });
+                },
+              ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+}
+```
+Okay, let's try this out. 
+
+Just type your name in the text field, and even if it's very small I hope you can see that the text under the text field changes as soon as you type something. This is the way the `onChanged` event works. An alternative to the `onChanged` property is the `onSubmitted` property. This will set the state only after the user presses the Enter button on the device keyboard. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hello Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new HelloYou(),
+    );
+  }
+}
+
+class HelloYou extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _HelloYouState();
+}
+
+class _HelloYouState extends State<HelloYou> {
+  String name = '';
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Hello"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Please insert your name'
+                ),
+                onChanged: (String string) {
+                  setState(() {
+                    name = string;
+                  });
+                },
+              ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+}
+```
+
+Okay, before we get to the next widget let me show you something that can help your users a lot when you have forms. Let's add to our TextField a decoration that takes an InputDecoration. Among other things, there you can specify a `hintText`. Let's say the hint will be, please insert your name, and let's see how it looks. You can see that now you are able to guide your users giving hints on what you expect them to type. We'll use the `InputDecoration` for more changes in the next lessons, but first let's have a look at `DropdownButtons` and `DropDownItems`.
 
 ### Demo: Using a DropDownButton and DropDownItems
 
-A dropdown button lets the user select from a number of items. The button shows the currently selected item, as well as an arrow that opens a menu for selecting another item. Dropdowns in Flutter are built like this. There's a DropdownButton widget that contains a list of items. DropdownButton is a generic type, meaning that it's built as DropdownButton of type t, where the generic type t must represent the type of items in your dropdown. In the example you see on the screen we are choosing to create a list of strings. A DropdownButton has an items property that contains one or moreDropdownMenuItem widgets. What you are doing here is creating an array of strings, and over that we call the map method. What the map method does is iterate through all the values of the array and perform a function on each of them. The function returns a DropdownMenuItem that has a value and a child that is a Text widget. Over that we call the toList method that creates a list containing the elements we have returned. Back to our app. Let's create a DropdownButton that will contain a few currency values. We created between the TextField and the Text as another widget in the column children. So the DropdownButton will be of type String, and in the items property we'll create an array of strings. Here let's place three items. Let's say Dollars, Euro, and Pounds. In case you are wondering why Euro is singular, and the other two are plural, this is because Euro has no plural, or better, the plural of Euro is Euro. Let's call the map method with a value string, and here let's return a DropdownMenuItem widget of type String that will have a value of value, and the child that will be a Text containing value. Let's call the toList method and we're all set. Let's also handle the onChanged event, as this is required. This will do nothing right now. Let's try these out and see what happens.Okay, the good news is that when we click on the triangle of the dropdown button we see the three elements we have created. The bad news is that when we choose an item, well, nothing really happens.This is because we have to actually handle the onChanged event, otherwise, nothing will be updated. So let's create an array of strings called currencies that will contain the same currencies we have set before, and another property in our state that we call currency that will take a value of Dollars when created. Then let's modify the onChanged property, and inside the function we'll call a method that we'll create shortly, called onDropdownChanged, passing the value. The onDropdownChanged method will require a String as an argument. This will only call the setState method changing the currency property to the new value that's passed. Let's change the items property of our Dropdown Button, so that the map method is called over the currencies array, and its value property takes the currency string. Let's try these out. As you can see, now out dropdown is working as expected. Okay, we have left the best part for last. Next, we'll transform this HelloYou app with a strange currencydropdown into a fuel cost calculator app.
+A dropdown button lets the user select from a number of items. The button shows the currently selected item, as well as an arrow that opens a menu for selecting another item. Dropdowns in Flutter are built like this. 
+```dart
+DropdownButton<String>(
+items: <String>['Dollars', 'Euro', 'Pounds'].map((String){
+        return DropdownMenuItem<String>(
+              value: value,
+              child: new Text(value),
+              );
+           }).toList(),
+          onChanged: (_){},
+       );
+```
+There's a `DropdownButton` widget that contains a list of items. 
+DropdownButton is a generic type, meaning that it's built as DropdownButton of type T, where the generic type T must represent the type of items in your dropdown. 
+
+In the example you see on the screen we are choosing to create a list of strings `<String>`. 
+
+A DropdownButton has an `items` property that contains one or more `DropdownMenuItem` widgets. 
+
+What you are doing here is creating an array of strings,
+```dart
+DropdownButton<String>(
+items: <String>['Dollars', 'Euro', 'Pounds'].map((String){
+...
+```
+and over that we call the map method. What the map method does is iterate through all the values of the array and perform a function on each of them. 
+```dart
+DropdownButton<String>(
+items: <String>['Dollars', 'Euro', 'Pounds'].map((String){
+        return DropdownMenuItem<String>(
+              value: value,
+              child: new Text(value),
+              );
+...
+```
+The function returns a `DropdownMenuItem` that has a `value` and a `child` that is a `Text` widget. Over that we call the `toList()` method that creates a list containing the elements we have returned. 
+```dart
+DropdownButton<String>(
+items: <String>['Dollars', 'Euro', 'Pounds'].map((String){
+        return DropdownMenuItem<String>(
+              value: value,
+              child: new Text(value),
+              );
+           }).toList()
+```
+Back to our app. Let's create a DropdownButton that will contain a few currency values. We created between the TextField and the Text as another widget in the column children. So the `DropdownButton` will be of type String, and in the items property we'll create an array of strings. Here let's place three items. Let's say Dollars, Euro, and Pounds. In case you are wondering why Euro is singular, and the other two are plural, this is because Euro has no plural, or better, the plural of Euro is Euro. Let's call the map method with a value string, and here let's return a `DropdownMenuItem` widget of type String that will have a value of value, and the child that will be a Text containing value. Let's call the `toList` method and we're all set. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hello Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new HelloYou(),
+    );
+  }
+}
+
+class HelloYou extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _HelloYouState();
+}
+
+class _HelloYouState extends State<HelloYou> {
+  String name = '';
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Hello"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                decoration:
+                    InputDecoration(hintText: 'Please insert your name'),
+                onChanged: (String string) {
+                  setState(() {
+                    name = string;
+                  });
+                },
+              ),
+              DropdownButton<String>(
+                items: ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars']
+                    .map((String value) {
+                  return DropdownMenuItem<String>(
+                      value: value, child: Text(value));
+                }).toList(),
+                onChanged: (String value) {},
+              ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+}
+
+```
+Let's also handle the `onChanged` event, as this is required. This will do nothing right now. Let's try these out and see what happens.
+
+Okay, the good news is that when we click on the triangle of the dropdown button we see the three elements we have created. 
+
+The bad news is that when we choose an item, well, nothing really happens.This is because we have to actually handle the `onChanged` event, otherwise, nothing will be updated. 
+
+So let's create an array of strings called currencies that will contain the same currencies we have set before, and another property in our state that we call currency that will take a value of Dollars when created. Then let's modify the onChanged property, and inside the function we'll call a method that we'll create shortly, called onDropdownChanged, passing the value. The onDropdownChanged method will require a String as an argument. This will only call the setState method changing the currency property to the new value that's passed. Let's change the items property of our Dropdown Button, so that the map method is called over the currencies array, and its value property takes the currency string. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Hello Demo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new HelloYou(),
+    );
+  }
+}
+
+class HelloYou extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _HelloYouState();
+}
+
+class _HelloYouState extends State<HelloYou> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Hello"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                decoration:
+                    InputDecoration(hintText: 'Please insert your name'),
+                onChanged: (String string) {
+                  setState(() {
+                    name = string;
+                  });
+                },
+              ),
+              DropdownButton<String>(
+                items: _currencies.map((String value) {
+                  return DropdownMenuItem<String>(
+                      value: value, child: Text(value));
+                }).toList(),
+                value: _currency,
+                onChanged: (String value) {
+                  _onDropdownChanged(value);
+                },
+              ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+}
+
+```
+Let's try these out. As you can see, now out dropdown is working as expected. Okay, we have left the best part for last. Next, we'll transform this HelloYou app with a strange currency dropdown into a fuel cost calculator app.
 
 ### Demo: Fuel Cost Calculator (Part 1)
 
