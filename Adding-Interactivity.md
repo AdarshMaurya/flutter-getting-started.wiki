@@ -464,8 +464,700 @@ Let's try these out. As you can see, now out dropdown is working as expected. Ok
 
 ### Demo: Fuel Cost Calculator (Part 1)
 
-In this lesson we'll transform our HelloYou app into the fuel consumption app. As a reminder, the final result will be what you see on the screen, a text field for the distance, below that another one for the average consumption, a last text field for the fuel cost, and the dropdown that will allow the user to choose their currency. Under that two buttons, one to calculate the cost of the trip, and another one to reset the form. This will empty all the widgets in the form. Let's see all that in action. We'll begin by refactoring our app a little bit. First, let's change the title of our MaterialApp from HelloYou to Trip Cost Calculator. Let's also change the name of the HelloYou class into FuelForm. Therefore, we'll need to change the home property of our material app and the state. Now let's also change the state name into FuelFormState, and it's called in the createState method. I've also commented out the DropdownButton for now, so that we can focus only on the TextField. Now let's change the TextField that's containing the name. In our fuel consumption app this will contain the distance of the trip of our user. This field will only contain numbers. There's a property called keyboardType that takes a value from the TextInputType class. One of those values is number. That's what we need, but there are several other values depending on the content of the field. There's email, phone, URL, and others. Next, let's think a little bit about the font style we want to use in our app. Flutter has a text theme class that contains definitions for several text styles found in material design, so instead of creating stylesdirectly we can use the styles that are already set there. Let's create a new text style in our build method. We'll call it textStyle, and from our context theme it will use the textTheme.title definition. If you want to have a look at the different TextTheme definitions that are available have a look at the link on the screen. In the decoration property let's change the hintText into e.g. 124, and let's give it the same style we've given to the text through the labelStyle property. There's also a labelText property.Let's give it a value of Distance. Okay, let's have a look at our app right now, so you can see the difference between the hintText and the labelText. Both serve the same purpose, which is guiding your users in understanding the input you expect, but the hintText stays inside the TextField and disappears after you write something. The labelText is outside of it, as you can see. Also note that the keyboard we see only contains numbers, as we specified a number TextInputType as keyboard. Let's also add a border. We'll use an OutlineInputBorder, and because we want to have it rounded we'll use the border radius property, and from the border radius class, which is the circular method, passing a 5.0 value. Let's see how it looks. Okay, it's as we could expect. Right. Now we need to get the value of the text field. In the HelloYou example we used the onChanged event to write the changes to a text widget. We could use the same approach here. We could create a variable and update it as soon as the content of the text field changes through the onChanged event, but we'll use another approach here. We'll use a TextEditingController. This object is made so that whenever the user modifies a text field with an associated text editing controller the text field updates its value, and the controller can notify any listeners. Let's see how it works. Under the currency string let's create a TextEditingController that we can call distanceController that will be an instance of a TextEditingController. Now we can set the controller property of our text field. That will be the distance controller. We can now remove the onChanged event, as the controller will automatically deal with text changes. In order to see if this isworking as expected we'll create a button that will read the value of the distance controller and write its value to the text widget that we used to say hello. Instead of using name as property of our statewe'll use result. Let's uncomment the DropdownButton, and let's also set the text of our form to the result string. Then we'll create a RaisedButton. We'll give it a color of our context primaryColorDark and a textColor of primaryColorLight. As a child it will contain a text with Submit, and the textScaleFactor of 1.5. This will make the text 50% bigger. In the onPressed event we call the setState method. For now we'll only set the result to the content of the distanceController reading distanceController.text. If we try these out we can see that the result is updated, and the text widget contains the result, so the controller is updated as soon as the text field content changes, which is quite handy, as we do not have to call the onChanged method each time we need to update the values. Now we are close. In the next lesson we'll complete the fuel cost calculator app.
+In this lesson we'll transform our HelloYou app into the fuel consumption app. As a reminder, the final result will be , a text field for the distance, below that another one for the average consumption, a last text field for the fuel cost, and the dropdown that will allow the user to choose their currency. Under that two buttons, one to calculate the cost of the trip, and another one to reset the form. This will empty all the widgets in the form. 
+
+Let's see all that in action. We'll begin by refactoring our app a little bit. First, let's change the title of our MaterialApp from `HelloYou` to `Trip Cost Calculator`. Let's also change the name of the `HelloYou` class into `FuelForm`. Therefore, we'll need to change the home property of our material app and the state. Now let's also change the state name into `FuelFormState`, and it's called in the `createState()` method. I've also commented out the `DropdownButton` for now, so that we can focus only on the TextField. Now let's change the TextField that's containing the name. In our fuel consumption app this will contain the distance of the trip of our user. This field will only contain numbers. There's a property called `keyboardType` that takes a value from the `TextInputType` class. One of those values is `number`. That's what we need, but there are several other values depending on the content of the field. There's email, phone, URL, and others. 
+
+Next, let's think a little bit about the font style we want to use in our app. Flutter has a text theme class that contains definitions for several text styles found in material design, so instead of creating styles directly we can use the styles that are already set there. Let's create a new text style in our build method. We'll call it `textStyle`, and from our context theme it will use the `textTheme.title` definition. If you want to have a look at the different TextTheme definitions that are available have a look at the [link](https://docs.flutter.io/flutter/material/TextTheme-class.html) on the screen. 
+
+In the decoration property let's change the hintText into e.g. 124, and let's give it the same style we've given to the text through the labelStyle property. There's also a `labelText` property. Let's give it a value of Distance. Okay, let's have a look at our app right now, so you can see the difference between the hintText and the labelText. Both serve the same purpose, which is guiding your users in understanding the input you expect, but the hintText stays inside the `TextField` and disappears after you write something. The labelText is outside of it, as you can see. Also note that the keyboard we see only contains numbers, as we specified a number `TextInputType` as keyboard. Let's also add a border. We'll use an `OutlineInputBorder`, and because we want to have it rounded we'll use the `borderRadius` property, and from the `BorderRadius` class, which is the `circular()` method, passing a 5.0 value. 
+Let's see how it looks. Okay, it's as we could expect. Right. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                decoration: InputDecoration(
+                  labelText: 'Distance',
+                  hintText: "e.g 124",
+                  labelStyle: textStyle,
+                  border:OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(5.0)
+                  ),
+                ),
+                keyboardType: TextInputType.number,
+                onChanged: (String string) {
+                  setState(() {
+                    name = string;
+                  });
+                },
+              ),
+              // DropdownButton<String>(
+              //   items: _currencies.map((String value) {
+              //     return DropdownMenuItem<String>(
+              //         value: value, child: Text(value));
+              //   }).toList(),
+              //   value: _currency,
+              //   onChanged: (String value) {
+              //     _onDropdownChanged(value);
+              //   },
+              // ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+}
+```
+Now we need to get the value of the text field. In the HelloYou example we used the onChanged event to write the changes to a text widget. We could use the same approach here. We could create a variable and update it as soon as the content of the text field changes through the `onChanged` event, but we'll use another approach here. We'll use a `TextEditingController`. This object is made so that whenever the user modifies a text field with an associated text editing controller the text field updates its value, and the controller can notify any listeners. Let's see how it works. Under the currency string let's create a `TextEditingController` that we can call `distanceController` that will be an instance of a `TextEditingController`. 
+
+Now we can set the controller property of our text field. That will be the distance controller. We can now remove the `onChanged` event, as the controller will automatically deal with text changes. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  TextEditingController distanceController = new TextEditingController();
+  String result = '';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                controller: distanceController,
+                decoration: InputDecoration(
+                  labelText: 'Distance',
+                  hintText: "e.g 124",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              // DropdownButton<String>(
+              //   items: _currencies.map((String value) {
+              //     return DropdownMenuItem<String>(
+              //         value: value, child: Text(value));
+              //   }).toList(),
+              //   value: _currency,
+              //   onChanged: (String value) {
+              //     _onDropdownChanged(value);
+              //   },
+              // ),
+              Text('Hello ' + name + '!')
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+}
+
+```
+In order to see if this is working as expected we'll create a button that will read the value of the distance controller and write its value to the text widget that we used to say hello. Instead of using name as property of our state we'll use `result`. 
+
+Let's uncomment the DropdownButton, and let's also set the text of our form to the result string. Then we'll create a `RaisedButton`. We'll give it a color of our context `primaryColorDark` and a `textColor` of `primaryColorLight`. As a child it will contain a text with Submit, and the textScaleFactor of `1.5`. This will make the text 50% bigger. In the `onPressed` event we call the `setState` method. For now we'll only set the result to the content of the distanceController reading distanceController.text. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  TextEditingController distanceController = new TextEditingController();
+  String result = '';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                controller: distanceController,
+                decoration: InputDecoration(
+                  labelText: 'Distance',
+                  hintText: "e.g 124",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              DropdownButton<String>(
+                items: _currencies.map((String value) {
+                  return DropdownMenuItem<String>(
+                      value: value, child: Text(value));
+                }).toList(),
+                value: _currency,
+                onChanged: (String value) {
+                  _onDropdownChanged(value);
+                },
+              ),
+              RaisedButton(
+                color: Theme.of(context).primaryColorDark,
+                textColor: Theme.of(context).primaryColorLight,
+                onPressed: () {
+                  setState(() {
+                    result = distanceController.text;
+                  });
+                },
+                child: Text(
+                  'Submit',
+                  textScaleFactor: 1.5,
+                ),
+              ),
+              Text(result)
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+}
+
+```
+If we try these out we can see that the result is updated, and the text widget contains the result, so the controller is updated as soon as the text field content changes, which is quite handy, as we do not have to call the `onChanged` method each time we need to update the values. Now we are close. In the next lesson we'll complete the fuel cost calculator app.
 
 ### Demo: Fuel Cost Calculator (Part 2)
 
-Let's copy the TextField and paste it twice. We want to create a TextField for the fuel consumption and one for the fuel price. In the first TextField we'll change the labelText to Distance per Unit. In Italy, where I live, we would say Kilometers per Liter, but depending on where you live you might also say Miles per Gallon. As we want to build an app that works everywhere, let's write a labelText with Distance per Unit. Probably no one would really understand what this means anywhere in the world, but we're creating an international app, aren't we. Okay, let's also change the hintText to e.g. 17. These are kilometers. I guess miles per gallon would be a higher number, like 40 or 50. Let's do the same with the third text field. This will contain the price for the fuel in your country. We'll change both the hintText and the labelText to e.g. 1.65 and price. Now we need two more controllers. Let's call the second one avgController for the average consumption, and the last one priceController. We can also change the controller property of the remaining two text fields. It will be avgController for the second TextField, and priceController for the last one. Let's have a look at our app so far. We now have three text fields, and they are a bit too close together, but we will fix that shortly, and we want to give our user a result, not just the distance like now. So back to our code, we'll create a method called calculate that will return a string. Inside this method let's create a double called distance that will parse the distanceController.text, and let's do the same for the fuelCost and the consumption that will read the avgController.text. Now let's calculate the total cost. That will be a double as well, and will be the distance divided consumption times fuelCost. The result will be a string with The total cost of your trip is plus totalCost.toStringAsFixed of two, so that the user will only see two decimals in the result. We'll also concatenate a space and the selected currency, and finally, return the result. Now in the setState method we'll call the calculate function. Let's try this out. We put a distance of 200, an average consumption of 55, and the price of $2.9. If those numbers do not make sense where you live just change them. We can see that this trip will cost $10.55. I hope this amount will get you to a beautiful seaside or mountain location. Not bad, but in order to complete our app let's also make the UI a bitmore user friendly and add the Reset button. Let's put some distance between the text fields. We'll create a constant for that. Let's call it formDistance, and let's give it a value of 5.0. Then let's enclose the TextFields into a Padding widget. We'll set a padding property of EdgeInsets.only for the top and bottom, both will have the value of the formDistance. Let's repeat the same process for all the three TextFields. So we'll add another padding for the Distance per Unit TextField with the same top and bottom values, and we'll repeat the process for the price. Now for the price we want the currency button list to be in the same row as the price. So let's create a row that as children will contain both the TextField and the button. Let's also include both of them in an expanded widget, so that they will fill the available space. Let's repeat the process for the DropdownButton widget. We'll also put a container between them that would be five times the formDistance constant. Let's add a second button for the reset of our four. Let's copy the existing raised button, and paste it just below. Let's change the text to Reset. On the onPressed event we'll call a reset function that will clear the text fields and the result text. This will be in the same line as the submit button, so let's create another row.We then close the button in an expanded widget. We will do the same for the Reset button, so let's include it in an expanded widget as well. Let's also change the reset button colors, so that the reset button will have buttonColor as color, and the primaryColorDark as text color. We need to write the reset function, which will return void and will call reset. This will change the text of the distance controller to an empty string, and it will do the same with the avgController.text and thepriceController.text, and we'll call the setState method, setting the result to an empty string as well.Okay, this should complete our app. Let's have a look at the result. We can try to use our app again, and we see that it's working perfectly. Let's also try the Reset button, and this cleans up everything.Well done. You now have an international fuel cost calculator app, but more important, you now know how to deal with state in Flutter. Now the next step would be to have this app more modularized, but we'll see how to do this in the next chapter. Let's briefly recap what we've done in this chapter. The core of this chapter has been seeing how to use stateful widgets in Flutter. We've seen how to use the state class, we've seen when to call the setState method to make changes to a state. For our UI widgets we've seen the DropdownButton and DropdownButton items. We've seen the user of the map method and the onChanged event. We've used several TextFields with their controllers and style properties. We've also seen how to choose the keyboardType and the decoration property. We've used the padding widget to deal with spacing for our widgets, and we've also used border, borderRadius, and textScaleFactor. Wow. This was quite a lot of work, but the best part comes next when we'll deal with data within a Flutter app. See you there.
+Let's copy the TextField and paste it twice. We want to create a `TextField` for the fuel consumption and one for the fuel price. In the first `TextField` we'll change the labelText to Distance per Unit. In Italy, where I live, we would say Kilometers per Liter, but depending on where you live you might also say Miles per Gallon. As we want to build an app that works everywhere, let's write a labelText with Distance per Unit. Probably no one would really understand what this means anywhere in the world, but we're creating an international app, aren't we. Okay, let's also change the hintText to e.g. 17. These are kilometers. I guess miles per gallon would be a higher number, like 40 or 50. Let's do the same with the third text field. This will contain the price for the fuel in your country. We'll change both the hintText and the labelText to e.g. 1.65 and price. Now we need two more controllers. Let's call the second one avgController for the average consumption, and the last one priceController. We can also change the controller property of the remaining two text fields. It will be avgController for the second TextField, and priceController for the last one. Let's have a look at our app so far. We now have three text fields, and they are a bit too close together, but we will fix that shortly, and we want to give our user a result, not just the distance like now. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  TextEditingController distanceController = new TextEditingController();
+  TextEditingController avgController = new TextEditingController();
+  TextEditingController priceController = new TextEditingController();
+  String result = '';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                controller: distanceController,
+                decoration: InputDecoration(
+                  labelText: 'Distance',
+                  hintText: "e.g 124",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+                  TextField(
+                controller: avgController,
+                decoration: InputDecoration(
+                  labelText: 'Distance per Unit',
+                  hintText: "e.g 17",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+                  TextField(
+                controller: priceController,
+                decoration: InputDecoration(
+                  labelText: 'Price',
+                  hintText: "e.g 75",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              DropdownButton<String>(
+                items: _currencies.map((String value) {
+                  return DropdownMenuItem<String>(
+                      value: value, child: Text(value));
+                }).toList(),
+                value: _currency,
+                onChanged: (String value) {
+                  _onDropdownChanged(value);
+                },
+              ),
+              RaisedButton(
+                color: Theme.of(context).primaryColorDark,
+                textColor: Theme.of(context).primaryColorLight,
+                onPressed: () {
+                  setState(() {
+                    result = distanceController.text;
+                  });
+                },
+                child: Text(
+                  'Submit',
+                  textScaleFactor: 1.5,
+                ),
+              ),
+              Text(result)
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+}
+```
+So back to our code, we'll create a method called calculate that will return a string. Inside this method let's create a double called distance that will parse the distanceController.text, and let's do the same for the fuelCost and the consumption that will read the avgController.text. Now let's calculate the total cost. That will be a double as well, and will be the distance divided consumption times fuelCost. The result will be a string with The total cost of your trip is plus totalCost.toStringAsFixed of two, so that the user will only see two decimals in the result. We'll also concatenate a space and the selected currency, and finally, return the result. Now in the setState method we'll call the calculate function. Let's try this out. We put a distance of 200, an average consumption of 55, and the price of $2.9. If those numbers do not make sense where you live just change them. We can see that this trip will cost $10.55. I hope this amount will get you to a beautiful seaside or mountain location. 
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  String _currency = 'Rupees';
+  TextEditingController distanceController = new TextEditingController();
+  TextEditingController avgController = new TextEditingController();
+  TextEditingController priceController = new TextEditingController();
+  String result = '';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              TextField(
+                controller: distanceController,
+                decoration: InputDecoration(
+                  labelText: 'Distance',
+                  hintText: "e.g 124",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              TextField(
+                controller: avgController,
+                decoration: InputDecoration(
+                  labelText: 'Distance per Unit',
+                  hintText: "e.g 17",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              TextField(
+                controller: priceController,
+                decoration: InputDecoration(
+                  labelText: 'Price',
+                  hintText: "e.g 75",
+                  labelStyle: textStyle,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(5.0)),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              DropdownButton<String>(
+                items: _currencies.map((String value) {
+                  return DropdownMenuItem<String>(
+                      value: value, child: Text(value));
+                }).toList(),
+                value: _currency,
+                onChanged: (String value) {
+                  _onDropdownChanged(value);
+                },
+              ),
+              RaisedButton(
+                color: Theme.of(context).primaryColorDark,
+                textColor: Theme.of(context).primaryColorLight,
+                onPressed: () {
+                  setState(() {
+                    result = _calculate();
+                  });
+                },
+                child: Text(
+                  'Submit',
+                  textScaleFactor: 1.5,
+                ),
+              ),
+              Text(result)
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+
+  String _calculate() {
+    double _distance = double.parse(distanceController.text);
+    double _fuelCost = double.parse(priceController.text);
+    double _consumption = double.parse(avgController.text);
+    double _totalCost = _distance / _consumption * _fuelCost;
+    String _result = 'The total cost of your trip is ' +
+        _totalCost.toStringAsFixed(2) +
+        ' ' +
+        _currency;
+    return _result;
+  }
+}
+```
+Not bad, but in order to complete our app let's also make the UI a bitmore user friendly and add the `Reset` button. Let's put some distance between the text fields. We'll create a constant for that. Let's call it formDistance, and let's give it a value of 5.0. Then let's enclose the `TextFields` into a `Padding` widget. We'll set a padding property of `EdgeInsets.only` for the `top` and `bottom`, both will have the value of the formDistance. 
+
+Let's repeat the same process for all the three TextFields. So we'll add another padding for the Distance per Unit TextField with the same top and bottom values, and we'll repeat the process for the price. Now for the price we want the currency button list to be in the same row as the price. So let's create a row that as children will contain both the TextField and the button. Let's also include both of them in an expanded widget, so that they will fill the available space. 
+
+Let's repeat the process for the DropdownButton widget. We'll also put a container between them that would be five times the formDistance constant. Let's add a second button for the reset of our four. Let's copy the existing raised button, and paste it just below. Let's change the text to Reset. 
+
+On the `onPressed` event we'll call a reset function that will clear the text fields and the result text. This will be in the same line as the submit button, so let's create another row. We then close the button in an expanded widget. We will do the same for the `Reset` button, so let's include it in an expanded widget as well. 
+
+Let's also change the reset button colors, so that the reset button will have buttonColor as color, and the primaryColorDark as text color. We need to write the reset function, which will return void and will call reset. This will change the text of the distance controller to an empty string, and it will do the same with the `avgController.text` and the `priceController.text`, and we'll call the setState method, setting the result to an empty string as well.Okay, this should complete our app. 
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Trip Cost Calculator',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: new FuelForm(),
+    );
+  }
+}
+
+class FuelForm extends StatefulWidget {
+  @override
+  State<StatefulWidget> createState() => _FuelFormState();
+}
+
+class _FuelFormState extends State<FuelForm> {
+  String name = '';
+  final _currencies = ['Rupees', 'Euro', 'Pounds', 'Yens', 'Dollars'];
+  final double _formDistance = 5.0;
+  String _currency = 'Rupees';
+  TextEditingController distanceController = new TextEditingController();
+  TextEditingController avgController = new TextEditingController();
+  TextEditingController priceController = new TextEditingController();
+  String result = '';
+  @override
+  Widget build(BuildContext context) {
+    TextStyle textStyle = Theme.of(context).textTheme.title;
+
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Trip Cost Calculator"),
+          backgroundColor: Colors.blueAccent,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(15.0),
+          child: Column(
+            children: <Widget>[
+              Padding(
+                  padding: EdgeInsets.only(
+                      top: _formDistance, bottom: _formDistance),
+                  child: TextField(
+                    controller: distanceController,
+                    decoration: InputDecoration(
+                      labelText: 'Distance',
+                      hintText: "e.g 124",
+                      labelStyle: textStyle,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(5.0)),
+                    ),
+                    keyboardType: TextInputType.number,
+                  )),
+              Padding(
+                  padding: EdgeInsets.only(
+                      top: _formDistance, bottom: _formDistance),
+                  child: TextField(
+                    controller: avgController,
+                    decoration: InputDecoration(
+                      labelText: 'Distance per Unit',
+                      hintText: "e.g 17",
+                      labelStyle: textStyle,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(5.0)),
+                    ),
+                    keyboardType: TextInputType.number,
+                  )),
+              Padding(
+                  padding: EdgeInsets.only(
+                      top: _formDistance, bottom: _formDistance),
+                  child: Row(children: <Widget>[
+                    Expanded(
+                        child: TextField(
+                      controller: priceController,
+                      decoration: InputDecoration(
+                        labelText: 'Price',
+                        hintText: "e.g 75",
+                        labelStyle: textStyle,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(5.0)),
+                      ),
+                      keyboardType: TextInputType.number,
+                    )),
+                    Container(width: _formDistance * 5),
+                    Expanded(
+                        child: DropdownButton<String>(
+                      items: _currencies.map((String value) {
+                        return DropdownMenuItem<String>(
+                            value: value, child: Text(value));
+                      }).toList(),
+                      value: _currency,
+                      onChanged: (String value) {
+                        _onDropdownChanged(value);
+                      },
+                    ))
+                  ])),
+              Row(children: <Widget>[
+                Expanded(
+                    child: RaisedButton(
+                  color: Theme.of(context).primaryColorDark,
+                  textColor: Theme.of(context).primaryColorLight,
+                  onPressed: () {
+                    setState(() {
+                      result = _calculate();
+                    });
+                  },
+                  child: Text(
+                    'Submit',
+                    textScaleFactor: 1.5,
+                  ),
+                )),
+                Expanded(
+                    child: RaisedButton(
+                  color: Theme.of(context).buttonColor,
+                  textColor: Theme.of(context).primaryColorDark,
+                  onPressed: () {
+                    setState(() {
+                      reset();
+                    });
+                  },
+                  child: Text(
+                    'Reset',
+                    textScaleFactor: 1.5,
+                  ),
+                ))
+              ]),
+              Text(result)
+            ],
+          ),
+        ));
+  }
+
+  _onDropdownChanged(String value) {
+    setState(() {
+      this._currency = value;
+    });
+  }
+
+  String _calculate() {
+    double _distance = double.parse(distanceController.text);
+    double _fuelCost = double.parse(priceController.text);
+    double _consumption = double.parse(avgController.text);
+    double _totalCost = _distance / _consumption * _fuelCost;
+    String _result = 'The total cost of your trip is ' +
+        _totalCost.toStringAsFixed(2) +
+        ' ' +
+        _currency;
+    return _result;
+  }
+
+  void _reset() {
+    distanceController.text = '';
+    avgController.text = '';
+    priceController.text = '';
+  }
+}
+
+```
+Let's have a look at the result. 
+
+We can try to use our app again, and we see that it's working perfectly. Let's also try the Reset button, and this cleans up everything.Well done. You now have an international fuel cost calculator app, but more important, you now know how to deal with state in Flutter. 
+
+Now the next step would be to have this app more modularized, but we'll see how to do this in the next chapter. 
+
+Let's briefly recap what we've done in this chapter. 
+- The core of this chapter has been seeing how to use stateful widgets in Flutter. 
+- We've seen how to use the state class, we've seen when to call the `setState()` method to make changes to a state. 
+-For our UI widgets we've seen the `DropdownButton` and `DropdownButtonItems`. 
+- We've seen the user of the `map()` method and the `onChanged()` event. - --- We've used several TextFields with their controllers and style properties. - We've also seen how to choose the keyboardType and the decoration property. - We've used the padding widget to deal with spacing for our widgets, and we've also used border, borderRadius, and textScaleFactor. 
+
+Wow. This was quite a lot of work, but the best part comes next when we'll deal with data within a Flutter app. See you there.
