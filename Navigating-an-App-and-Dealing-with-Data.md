@@ -614,7 +614,7 @@ class TodoDetail extends StatefulWidget {
   TodoDetail(this.todo);
 
   @override
-  State<StatefulWidget> createState() => TodoDetailState();
+  State<StatefulWidget> createState() => TodoDetailState(todo);
 }
 
 class TodoDetailState extends State {
@@ -623,6 +623,10 @@ class TodoDetailState extends State {
   String _priority = "Low";
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
+  TodoDetailState(Todo todo) {
+    this.todo = todo;
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -692,13 +696,18 @@ import 'package:todo_app/screens/tododetail.dart';
 
 class TodoList extends StatefulWidget {
   @override
-  State<StatefulWidget> createState() => TodoListState();
+  State<StatefulWidget> createState() => TodoListState(todo);
 }
 
 class TodoListState extends State {
   DbHelper helper = DbHelper();
   List<Todo> todos;
   int count = 0;
+  TodoDetailState(Todo todo) {
+    this.todo = todo;
+  }
+
+
   @override
   Widget build(BuildContext context) {
     if (todos == null) {
@@ -814,7 +823,7 @@ class TodoDetail extends StatefulWidget {
   TodoDetail(this.todo);
 
   @override
-  State<StatefulWidget> createState() => TodoDetailState();
+  State<StatefulWidget> createState() => TodoDetailState(todo);
 }
 
 class TodoDetailState extends State {
@@ -823,6 +832,10 @@ class TodoDetailState extends State {
   String _priority = "Low";
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
+  TodoDetailState(Todo todo) {
+    this.todo = todo;
+  }
+
 
   @override
   Widget build(BuildContext context) {
